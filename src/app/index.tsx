@@ -32,7 +32,7 @@ export default function HomeScreen() {
 
         <Button
           title="Manage Routines"
-          onPress={() => router.push("/explore")}
+          onPress={() => router.push("/routines")}
         />
       </View>
     </SafeAreaView>

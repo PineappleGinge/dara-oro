@@ -1,5 +1,5 @@
 import CreateRoutine from '../components/create-routine';
 
-export default function ExploreScreen() {
+export default function RoutinesScreen() {
   return <CreateRoutine />;
 }
