@@ -82,8 +82,58 @@ export async function getRoutineExercises(
 export async function deleteRoutine(routineId: number) {
   const db = await initializeDatabase();
 
-  await db.runAsync(
-    "DELETE FROM Routine WHERE routineId = ?",
-    routineId,
-  );
+  await db.runAsync("DELETE FROM Routine WHERE routineId = ?", routineId);
+}
+
+// Update an existing routine
+export async function updateRoutine(
+  routineId: number,
+  name: string,
+  exerciseIds: string[],
+) {
+  if (!name.trim()) {
+    throw new Error("Routine name is required");
+  }
+
+  if (exerciseIds.length === 0) {
+    throw new Error("At least one exercise is required");
+  }
+
+  const db = await initializeDatabase();
+
+  await db.withTransactionAsync(async () => {
+    const existingRoutine = await db.getFirstAsync<Routine>(
+      `SELECT * FROM Routine
+       WHERE name = ? COLLATE NOCASE
+       AND routineId != ?`,
+      name.trim(),
+      routineId,
+    );
+
+    if (existingRoutine) {
+      throw new Error("A routine with this name already exists");
+    }
+
+    await db.runAsync(
+      "UPDATE Routine SET name = ? WHERE routineId = ?",
+      name.trim(),
+      routineId,
+    );
+
+    await db.runAsync(
+      "DELETE FROM RoutineExercise WHERE routineId = ?",
+      routineId,
+    );
+
+    for (let i = 0; i < exerciseIds.length; i++) {
+      await db.runAsync(
+        `INSERT INTO RoutineExercise
+         (routineId, exerciseId, exerciseOrder)
+         VALUES (?, ?, ?)`,
+        routineId,
+        exerciseIds[i],
+        i + 1,
+      );
+    }
+  });
 }

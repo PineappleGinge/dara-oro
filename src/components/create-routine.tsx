@@ -8,6 +8,7 @@ import {
   deleteRoutine,
   getRoutineExercises,
   getRoutines,
+  updateRoutine,
   type Routine,
   type RoutineExercise,
 } from "../services/routineService";
@@ -25,6 +26,7 @@ export default function CreateRoutineScreen() {
     [],
   );
   const [loadingExercises, setLoadingExercises] = useState(false);
+  const [editingRoutineId, setEditingRoutineId] = useState<number | null>(null);
 
   // Fetch existing routines on component mount
   async function loadRoutines() {
@@ -115,7 +117,37 @@ export default function CreateRoutineScreen() {
     );
   }
 
-  // Save the routine to the database
+  // Populate the form with an existing routine
+  function handleEditRoutine(routine: Routine) {
+    const exercises: Exercise[] = [];
+
+    for (const item of routineExercises) {
+      const exercise = getExerciseById(item.exerciseId);
+
+      if (!exercise) {
+        Alert.alert("Error", "Could not load an exercise");
+        return;
+      }
+
+      exercises.push(exercise);
+    }
+
+    setEditingRoutineId(routine.routineId);
+    setName(routine.name);
+    setSelectedExercises(exercises);
+
+    setExpandedRoutine(null);
+    setRoutineExercises([]);
+  }
+
+  // Cancel editing and reset the form
+  function cancelEditing() {
+    setEditingRoutineId(null);
+    setName("");
+    setSelectedExercises([]);
+  }
+
+  // Create or update a routine
   async function saveRoutine() {
     if (saving) return;
 
@@ -130,25 +162,33 @@ export default function CreateRoutineScreen() {
     setSaving(true);
 
     try {
-      await createRoutine(
-        name,
-        selectedExercises.map((exercise) => exercise.id),
-      );
+      const exerciseIds = selectedExercises.map((exercise) => exercise.id);
+
+      if (editingRoutineId !== null) {
+        await updateRoutine(editingRoutineId, name, exerciseIds);
+
+        Alert.alert("Success", "Routine updated successfully!");
+      } else {
+        await createRoutine(name, exerciseIds);
+
+        Alert.alert("Success", "Routine saved successfully!");
+      }
 
       setName("");
       setSelectedExercises([]);
-      Alert.alert("Success", "Routine saved successfully!");
+      setEditingRoutineId(null);
+      setExpandedRoutine(null);
+      setRoutineExercises([]);
 
       await loadRoutines();
     } catch (error) {
-      console.error(error);
-
       if (
         error instanceof Error &&
         error.message === "A routine with this name already exists"
       ) {
         Alert.alert("Duplicate Routine", error.message);
       } else {
+        console.error(error);
         Alert.alert("Error", "Could not save routine");
       }
     } finally {
@@ -169,7 +209,9 @@ export default function CreateRoutineScreen() {
   return (
     <SafeAreaView style={{ flex: 1, padding: 20, backgroundColor: "white" }}>
       <ScrollView keyboardShouldPersistTaps="handled">
-        <Text style={{ color: "black", fontSize: 24 }}>Routines</Text>
+        <Text style={{ color: "black", fontSize: 24 }}>
+          {editingRoutineId !== null ? "Edit Routine" : "Routines"}
+        </Text>
 
         <TextInput
           placeholder="Routine name"
@@ -208,10 +250,25 @@ export default function CreateRoutineScreen() {
         ))}
 
         <Button
-          title={saving ? "Saving..." : "Save Routine"}
+          title={
+            saving
+              ? "Saving..."
+              : editingRoutineId !== null
+                ? "Update Routine"
+                : "Save Routine"
+          }
           onPress={saveRoutine}
           disabled={saving}
         />
+
+        {editingRoutineId !== null && (
+          <Button
+            title="Cancel Editing"
+            onPress={cancelEditing}
+            disabled={saving}
+            color="gray"
+          />
+        )}
 
         <Text style={{ color: "black", fontSize: 20, marginTop: 20 }}>
           Saved Routines
@@ -222,7 +279,7 @@ export default function CreateRoutineScreen() {
             <Button
               title={routine.name}
               onPress={() => toggleRoutine(routine.routineId)}
-              disabled={loadingExercises}
+              disabled={loadingExercises || saving}
             />
 
             {expandedRoutine === routine.routineId &&
@@ -234,12 +291,28 @@ export default function CreateRoutineScreen() {
               ))}
 
             {expandedRoutine === routine.routineId && (
-              <Button
-                title="Delete Routine"
-                color="red"
-                disabled={saving || loadingExercises}
-                onPress={() => handleDeleteRoutine(routine.routineId)}
-              />
+              <>
+                <Button
+                  title="Edit Routine"
+                  onPress={() => handleEditRoutine(routine)}
+                  disabled={
+                    saving ||
+                    loadingExercises ||
+                    editingRoutineId !== null ||
+                    name.trim().length > 0 ||
+                    selectedExercises.length > 0
+                  }
+                />
+
+                <Button
+                  title="Delete Routine"
+                  color="red"
+                  disabled={
+                    saving || loadingExercises || editingRoutineId !== null
+                  }
+                  onPress={() => handleDeleteRoutine(routine.routineId)}
+                />
+              </>
             )}
           </View>
         ))}
