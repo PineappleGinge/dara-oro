@@ -21,17 +21,17 @@ The application is designed for individuals who perform resistance training, reg
 
 ## Technologies and Versions
 
-| Technology | Version |
-|---|---|
-| Node.js | 24.12.0 |
-| npm | 11.10.0 |
-| Expo CLI | 58.1.21 |
-| Expo SDK | ~58.0.26 |
-| Expo Router | ~58.0.32 |
-| React | 19.3.0 |
-| React Native | 0.88.1 |
-| TypeScript | ~6.0.3 |
-| Application | 1.0.0 |
+| Technology   | Version  |
+| ------------ | -------- |
+| Node.js      | 24.12.0  |
+| npm          | 11.10.0  |
+| Expo CLI     | 58.1.21  |
+| Expo SDK     | ~58.0.26 |
+| Expo Router  | ~58.0.32 |
+| React        | 19.3.0   |
+| React Native | 0.88.1   |
+| TypeScript   | ~6.0.3   |
+| Application  | 1.0.0    |
 
 ## Exercise Dataset
 
@@ -61,4 +61,17 @@ Start the Expo development server:
 
 Scan the generated QR code using Expo Go to run the application on a mobile device.
 
+## Implemented Features - Iteration 1
 
+- Basic IronQuest home screen
+- Home and Routines navigation
+- RepDB exercise dataset integration
+- Exercise searching and body part filtering
+- Local SQLite database storage
+- Create workout routines
+- View saved routines and associated exercises
+- Edit existing routines
+- Delete routines with confirmation
+- Duplicate exercise prevention
+- Duplicate routine name prevention
+- Basic input validation
