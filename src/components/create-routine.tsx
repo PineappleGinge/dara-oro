@@ -15,9 +15,16 @@ import {
 import type { Exercise } from "../types/exercise";
 import ExerciseSelection from "./exercise-selection";
 
+type SelectedExercise = Exercise & {
+  sets: string;
+  reps: string;
+};
+
 export default function CreateRoutineScreen() {
   const [name, setName] = useState("");
-  const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]);
+  const [selectedExercises, setSelectedExercises] = useState<
+    SelectedExercise[]
+  >([]);
   const [showExercises, setShowExercises] = useState(false);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [saving, setSaving] = useState(false);
@@ -43,12 +50,19 @@ export default function CreateRoutineScreen() {
     loadRoutines();
   }, []);
 
-  // Add an exercise to the routine
+  // Add an exercise with default sets and reps
   function addExercise(exercise: Exercise) {
     setSelectedExercises((previous) =>
       previous.some((item) => item.id === exercise.id)
         ? previous
-        : [...previous, exercise],
+        : [
+            ...previous,
+            {
+              ...exercise,
+              sets: "3",
+              reps: "10",
+            },
+          ],
     );
 
     setShowExercises(false);
@@ -84,6 +98,15 @@ export default function CreateRoutineScreen() {
     } finally {
       setLoadingExercises(false);
     }
+  }
+
+  // Update the sets or reps of a selected exercise
+  function updateExercise(id: string, field: "sets" | "reps", value: string) {
+    setSelectedExercises((previous) =>
+      previous.map((exercise) =>
+        exercise.id === id ? { ...exercise, [field]: value } : exercise,
+      ),
+    );
   }
 
   // Confirm and delete a saved routine
@@ -148,6 +171,7 @@ export default function CreateRoutineScreen() {
   }
 
   // Create or update a routine
+  // Create or update a routine
   async function saveRoutine() {
     if (saving) return;
 
@@ -159,17 +183,37 @@ export default function CreateRoutineScreen() {
       return;
     }
 
+    const exercises = selectedExercises.map((exercise) => ({
+      exerciseId: exercise.id,
+      sets: Number(exercise.sets),
+      reps: Number(exercise.reps),
+    }));
+
+    if (
+      exercises.some(
+        (exercise) =>
+          !Number.isSafeInteger(exercise.sets) ||
+          !Number.isSafeInteger(exercise.reps) ||
+          exercise.sets < 1 ||
+          exercise.reps < 1,
+      )
+    ) {
+      Alert.alert(
+        "Invalid Sets or Reps",
+        "Sets and reps must be positive whole numbers.",
+      );
+      return;
+    }
+
     setSaving(true);
 
     try {
-      const exerciseIds = selectedExercises.map((exercise) => exercise.id);
-
       if (editingRoutineId !== null) {
-        await updateRoutine(editingRoutineId, name, exerciseIds);
+        await updateRoutine(editingRoutineId, name, exercises);
 
         Alert.alert("Success", "Routine updated successfully!");
       } else {
-        await createRoutine(name, exerciseIds);
+        await createRoutine(name, exercises);
 
         Alert.alert("Success", "Routine saved successfully!");
       }
@@ -240,6 +284,40 @@ export default function CreateRoutineScreen() {
         {selectedExercises.map((exercise) => (
           <View key={exercise.id}>
             <Text style={{ color: "black" }}>{exercise.name}</Text>
+
+            <Text style={{ color: "black" }}>Sets</Text>
+
+            <TextInput
+              value={exercise.sets}
+              onChangeText={(value) =>
+                updateExercise(exercise.id, "sets", value)
+              }
+              keyboardType="number-pad"
+              editable={!saving}
+              style={{
+                borderWidth: 1,
+                color: "black",
+                padding: 10,
+                marginVertical: 5,
+              }}
+            />
+
+            <Text style={{ color: "black" }}>Reps</Text>
+
+            <TextInput
+              value={exercise.reps}
+              onChangeText={(value) =>
+                updateExercise(exercise.id, "reps", value)
+              }
+              keyboardType="number-pad"
+              editable={!saving}
+              style={{
+                borderWidth: 1,
+                color: "black",
+                padding: 10,
+                marginVertical: 5,
+              }}
+            />
 
             <Button
               title="Remove"
