@@ -15,6 +15,12 @@ export interface RoutineExercise {
   reps: number;
 }
 
+export interface RoutineExerciseInput {
+  exerciseId: string;
+  sets: number;
+  reps: number;
+}
+
 // Create a new routine
 export async function createRoutine(name: string, exerciseIds: string[]) {
   if (!name.trim()) {
