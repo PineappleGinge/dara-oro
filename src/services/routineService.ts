@@ -11,6 +11,8 @@ export interface RoutineExercise {
   routineId: number;
   exerciseId: string;
   exerciseOrder: number;
+  sets: number;
+  reps: number;
 }
 
 // Create a new routine
