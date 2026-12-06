@@ -285,45 +285,80 @@ export default function CreateRoutineScreen() {
         </Text>
 
         {selectedExercises.map((exercise) => (
-          <View key={exercise.id}>
-            <Text style={{ color: "black" }}>{exercise.name}</Text>
-
-            <Text style={{ color: "black" }}>Sets</Text>
-
-            <TextInput
-              value={exercise.sets}
-              onChangeText={(value) =>
-                updateExercise(exercise.id, "sets", value)
-              }
-              keyboardType="number-pad"
-              editable={!saving}
+          <View
+            key={exercise.id}
+            style={{
+              borderWidth: 1,
+              borderColor: "#cccccc",
+              borderRadius: 8,
+              padding: 12,
+              marginBottom: 10,
+            }}
+          >
+            <Text
               style={{
-                borderWidth: 1,
                 color: "black",
-                padding: 10,
-                marginVertical: 5,
+                fontSize: 16,
+                fontWeight: "bold",
+                marginBottom: 10,
               }}
-            />
+            >
+              {exercise.name}
+            </Text>
 
-            <Text style={{ color: "black" }}>Reps</Text>
-
-            <TextInput
-              value={exercise.reps}
-              onChangeText={(value) =>
-                updateExercise(exercise.id, "reps", value)
-              }
-              keyboardType="number-pad"
-              editable={!saving}
+            <View
               style={{
-                borderWidth: 1,
-                color: "black",
-                padding: 10,
-                marginVertical: 5,
+                flexDirection: "row",
+                gap: 10,
+                marginBottom: 10,
               }}
-            />
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: "black", marginBottom: 5 }}>Sets</Text>
+
+                <TextInput
+                  value={exercise.sets}
+                  onChangeText={(value) =>
+                    updateExercise(exercise.id, "sets", value)
+                  }
+                  keyboardType="number-pad"
+                  editable={!saving}
+                  style={{
+                    borderWidth: 1,
+                    borderColor: "gray",
+                    borderRadius: 5,
+                    padding: 10,
+                    color: "black",
+                    textAlign: "center",
+                  }}
+                />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: "black", marginBottom: 5 }}>Reps</Text>
+
+                <TextInput
+                  value={exercise.reps}
+                  onChangeText={(value) =>
+                    updateExercise(exercise.id, "reps", value)
+                  }
+                  keyboardType="number-pad"
+                  editable={!saving}
+                  style={{
+                    borderWidth: 1,
+                    borderColor: "gray",
+                    borderRadius: 5,
+                    padding: 10,
+                    color: "black",
+                    textAlign: "center",
+                  }}
+                />
+              </View>
+            </View>
 
             <Button
               title="Remove"
+              color="red"
               onPress={() => removeExercise(exercise.id)}
               disabled={saving}
             />
