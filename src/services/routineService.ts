@@ -21,15 +21,37 @@ export interface RoutineExerciseInput {
   reps: number;
 }
 
-// Create a new routine
-export async function createRoutine(name: string, exerciseIds: string[]) {
+
+function validateRoutine(
+  name: string,
+  exercises: RoutineExerciseInput[],
+) {
   if (!name.trim()) {
     throw new Error("Routine name is required");
   }
 
-  if (exerciseIds.length === 0) {
+  if (exercises.length === 0) {
     throw new Error("At least one exercise is required");
   }
+
+  for (const exercise of exercises) {
+    if (
+      !Number.isSafeInteger(exercise.sets) ||
+      !Number.isSafeInteger(exercise.reps) ||
+      exercise.sets < 1 ||
+      exercise.reps < 1
+    ) {
+      throw new Error("Sets and reps must be positive whole numbers");
+    }
+  }
+}
+
+// Create a new routine
+export async function createRoutine(
+  name: string,
+  exercises: RoutineExerciseInput[],
+) {
+  validateRoutine(name, exercises);
 
   const db = await initializeDatabase();
 
@@ -50,14 +72,16 @@ export async function createRoutine(name: string, exerciseIds: string[]) {
 
     const routineId = result.lastInsertRowId;
 
-    for (let i = 0; i < exerciseIds.length; i++) {
+    for (let i = 0; i < exercises.length; i++) {
       await db.runAsync(
         `INSERT INTO RoutineExercise
-         (routineId, exerciseId, exerciseOrder)
-         VALUES (?, ?, ?)`,
+         (routineId, exerciseId, exerciseOrder, sets, reps)
+         VALUES (?, ?, ?, ?, ?)`,
         routineId,
-        exerciseIds[i],
+        exercises[i].exerciseId,
         i + 1,
+        exercises[i].sets,
+        exercises[i].reps,
       );
     }
   });
