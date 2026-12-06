@@ -1,7 +1,7 @@
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
 export async function initializeDatabase() {
-  const db = await SQLite.openDatabaseAsync('ironquest.db');
+  const db = await SQLite.openDatabaseAsync("ironquest.db");
 
   await db.execAsync(`
     PRAGMA foreign_keys = ON;
@@ -17,11 +17,33 @@ export async function initializeDatabase() {
       routineId INTEGER NOT NULL,
       exerciseId TEXT NOT NULL,
       exerciseOrder INTEGER NOT NULL,
+      sets INTEGER NOT NULL DEFAULT 3,
+      reps INTEGER NOT NULL DEFAULT 10,
       FOREIGN KEY (routineId)
-        REFERENCES Routine(routineId)
-        ON DELETE CASCADE
+        REFERENCES Routine(routineId) ON DELETE CASCADE
     );
   `);
+
+  // Check existing database columns
+  const columns = await db.getAllAsync<{ name: string }>(
+    "PRAGMA table_info(RoutineExercise)",
+  );
+
+  // Add sets if the column does not exist
+  if (!columns.some((column) => column.name === "sets")) {
+    await db.execAsync(`
+      ALTER TABLE RoutineExercise
+      ADD COLUMN sets INTEGER NOT NULL DEFAULT 3;
+    `);
+  }
+
+  // Add reps if the column does not exist
+  if (!columns.some((column) => column.name === "reps")) {
+    await db.execAsync(`
+      ALTER TABLE RoutineExercise
+      ADD COLUMN reps INTEGER NOT NULL DEFAULT 10;
+    `);
+  }
 
   return db;
 }
