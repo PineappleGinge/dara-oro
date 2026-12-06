@@ -142,7 +142,7 @@ export default function CreateRoutineScreen() {
 
   // Populate the form with an existing routine
   function handleEditRoutine(routine: Routine) {
-    const exercises: Exercise[] = [];
+    const exercises: SelectedExercise[] = [];
 
     for (const item of routineExercises) {
       const exercise = getExerciseById(item.exerciseId);
@@ -152,7 +152,11 @@ export default function CreateRoutineScreen() {
         return;
       }
 
-      exercises.push(exercise);
+      exercises.push({
+        ...exercise,
+        sets: String(item.sets),
+        reps: String(item.reps),
+      });
     }
 
     setEditingRoutineId(routine.routineId);
@@ -170,7 +174,6 @@ export default function CreateRoutineScreen() {
     setSelectedExercises([]);
   }
 
-  // Create or update a routine
   // Create or update a routine
   async function saveRoutine() {
     if (saving) return;
@@ -362,10 +365,17 @@ export default function CreateRoutineScreen() {
 
             {expandedRoutine === routine.routineId &&
               routineExercises.map((item) => (
-                <Text key={item.id} style={{ color: "black", padding: 10 }}>
-                  {item.exerciseOrder}.{" "}
-                  {getExerciseById(item.exerciseId)?.name ?? "Unknown Exercise"}
-                </Text>
+                <View key={item.id} style={{ padding: 10 }}>
+                  <Text style={{ color: "black", fontWeight: "bold" }}>
+                    {item.exerciseOrder}.{" "}
+                    {getExerciseById(item.exerciseId)?.name ??
+                      "Unknown Exercise"}
+                  </Text>
+
+                  <Text style={{ color: "gray", marginTop: 5 }}>
+                    {item.sets} sets × {item.reps} reps
+                  </Text>
+                </View>
               ))}
 
             {expandedRoutine === routine.routineId && (
