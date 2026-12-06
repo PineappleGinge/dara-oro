@@ -121,15 +121,9 @@ export async function deleteRoutine(routineId: number) {
 export async function updateRoutine(
   routineId: number,
   name: string,
-  exerciseIds: string[],
+  exercises: RoutineExerciseInput[],
 ) {
-  if (!name.trim()) {
-    throw new Error("Routine name is required");
-  }
-
-  if (exerciseIds.length === 0) {
-    throw new Error("At least one exercise is required");
-  }
+  validateRoutine(name, exercises);
 
   const db = await initializeDatabase();
 
@@ -157,14 +151,16 @@ export async function updateRoutine(
       routineId,
     );
 
-    for (let i = 0; i < exerciseIds.length; i++) {
+    for (let i = 0; i < exercises.length; i++) {
       await db.runAsync(
         `INSERT INTO RoutineExercise
-         (routineId, exerciseId, exerciseOrder)
-         VALUES (?, ?, ?)`,
+         (routineId, exerciseId, exerciseOrder, sets, reps)
+         VALUES (?, ?, ?, ?, ?)`,
         routineId,
-        exerciseIds[i],
+        exercises[i].exerciseId,
         i + 1,
+        exercises[i].sets,
+        exercises[i].reps,
       );
     }
   });
